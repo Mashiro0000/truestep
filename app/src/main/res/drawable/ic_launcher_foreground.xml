@@ -1,0 +1,6 @@
+<!-- A zebra crossing that rises like a step chart. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFC629" android:pathData="M31,74l3,-14h9l-3,14zM45,74l5.6,-26h9l-5.6,26zM59,74l8.6,-40h9l-8.6,40z" />
+</vector>

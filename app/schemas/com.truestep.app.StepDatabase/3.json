@@ -1,0 +1,249 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 3,
+    "identityHash": "6d1c093e739a1d855cc72cbb66a1422d",
+    "entities": [
+      {
+        "tableName": "CounterReading",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sensorTimeNs` INTEGER NOT NULL, `wallMs` INTEGER NOT NULL, `zoneOffsetMinutes` INTEGER NOT NULL, `bootCount` INTEGER NOT NULL, `counter` INTEGER NOT NULL, `newSteps` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sensorTimeNs",
+            "columnName": "sensorTimeNs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "wallMs",
+            "columnName": "wallMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "zoneOffsetMinutes",
+            "columnName": "zoneOffsetMinutes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bootCount",
+            "columnName": "bootCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "counter",
+            "columnName": "counter",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "newSteps",
+            "columnName": "newSteps",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_CounterReading_wallMs",
+            "unique": false,
+            "columnNames": [
+              "wallMs"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_CounterReading_wallMs` ON `${TABLE_NAME}` (`wallMs`)"
+          },
+          {
+            "name": "index_CounterReading_bootCount_sensorTimeNs",
+            "unique": false,
+            "columnNames": [
+              "bootCount",
+              "sensorTimeNs"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_CounterReading_bootCount_sensorTimeNs` ON `${TABLE_NAME}` (`bootCount`, `sensorTimeNs`)"
+          }
+        ]
+      },
+      {
+        "tableName": "Heartbeat",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `wallMs` INTEGER NOT NULL, `zoneOffsetMinutes` INTEGER NOT NULL, `bootCount` INTEGER NOT NULL, `counting` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "wallMs",
+            "columnName": "wallMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "zoneOffsetMinutes",
+            "columnName": "zoneOffsetMinutes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bootCount",
+            "columnName": "bootCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "counting",
+            "columnName": "counting",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Heartbeat_wallMs",
+            "unique": false,
+            "columnNames": [
+              "wallMs"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Heartbeat_wallMs` ON `${TABLE_NAME}` (`wallMs`)"
+          }
+        ]
+      },
+      {
+        "tableName": "CopiedSteps",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`source` TEXT NOT NULL, `sourceKey` TEXT NOT NULL, `startMs` INTEGER NOT NULL, `endMs` INTEGER NOT NULL, `zoneOffsetMinutes` INTEGER NOT NULL, `steps` INTEGER NOT NULL, `copiedMs` INTEGER NOT NULL, PRIMARY KEY(`source`, `sourceKey`))",
+        "fields": [
+          {
+            "fieldPath": "source",
+            "columnName": "source",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceKey",
+            "columnName": "sourceKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startMs",
+            "columnName": "startMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endMs",
+            "columnName": "endMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "zoneOffsetMinutes",
+            "columnName": "zoneOffsetMinutes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "steps",
+            "columnName": "steps",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "copiedMs",
+            "columnName": "copiedMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "source",
+            "sourceKey"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_CopiedSteps_startMs",
+            "unique": false,
+            "columnNames": [
+              "startMs"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_CopiedSteps_startMs` ON `${TABLE_NAME}` (`startMs`)"
+          }
+        ]
+      },
+      {
+        "tableName": "StepMoment",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`bootCount` INTEGER NOT NULL, `sensorTimeNs` INTEGER NOT NULL, `wallMs` INTEGER NOT NULL, PRIMARY KEY(`bootCount`, `sensorTimeNs`))",
+        "fields": [
+          {
+            "fieldPath": "bootCount",
+            "columnName": "bootCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sensorTimeNs",
+            "columnName": "sensorTimeNs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "wallMs",
+            "columnName": "wallMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "bootCount",
+            "sensorTimeNs"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_StepMoment_wallMs",
+            "unique": false,
+            "columnNames": [
+              "wallMs"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_StepMoment_wallMs` ON `${TABLE_NAME}` (`wallMs`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6d1c093e739a1d855cc72cbb66a1422d')"
+    ]
+  }
+}

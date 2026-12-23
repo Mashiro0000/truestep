@@ -1,0 +1,9 @@
+// AGP 9.5 compiles Kotlin itself, so there is no kotlin-android plugin here.
+// Listing the Kotlin plugins here keeps one Kotlin version for both modules.
+plugins {
+    id("com.android.application") version "9.5.3" apply false
+    kotlin("jvm") version "2.5.0" apply false
+    kotlin("plugin.compose") version "2.5.0" apply false
+    kotlin("plugin.serialization") version "2.5.0" apply false
+    id("com.google.devtools.ksp") version "2.3.16" apply false
+}

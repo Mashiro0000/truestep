@@ -1,0 +1,12 @@
+.gradle/
+.idea/
+.kotlin/
+build/
+local.properties
+*.apk
+*.jks
+*.keystore
+# Personal data: never commit
+recordings/
+# Raw phone dumps can list installed apps
+results/dumpsys_*
