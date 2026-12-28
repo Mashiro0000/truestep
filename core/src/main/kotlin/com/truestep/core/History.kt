@@ -32,3 +32,7 @@ fun usualStepsBefore(quarter: Int, earlierDays: List<List<Long?>>): Long? {
     val totals = earlierDays.map { day -> day.take(quarter).sumOf { it ?: 0 } }.sorted()
     return (totals[(totals.size - 1) / 2] + totals[totals.size / 2]) / 2
 }
+
+/** How far the average day moved from [before] to [now], or null when either has too few days to compare. */
+fun averageChange(now: List<Long>, before: List<Long>): Long? =
+    if (minOf(now.size, before.size) < Config.MIN_USUAL_DAYS) null else now.sum() / now.size - before.sum() / before.size

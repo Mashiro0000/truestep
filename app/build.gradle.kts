@@ -12,9 +12,12 @@ android {
         applicationId = "com.truestep.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.4"
+        versionCode = 5
+        versionName = "0.5"
     }
+    // shortcut: shared copies use the debug key, so they can replace a test build without losing steps.
+    // An app store needs a key of its own; move to it with key rotation (apksigner rotate) before publishing there.
+    buildTypes { release { signingConfig = signingConfigs.getByName("debug") } }
 }
 
 kotlin { jvmToolchain(17) }

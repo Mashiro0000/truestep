@@ -36,4 +36,11 @@ class HistoryTest {
         assertEquals(250, usualStepsBefore(12, listOf(day(100), day(300), day(200), day(400))))
         assertEquals(0, usualStepsBefore(6, listOf(day(1), day(2), day(3))))
     }
+
+    @Test fun `average days are compared only with three days on both sides`() {
+        assertEquals(100, averageChange(listOf(200, 300, 400), listOf(100, 200, 300, 200)))
+        assertEquals(-200, averageChange(listOf(0, 0, 0), listOf(100, 200, 300)))
+        assertNull(averageChange(listOf(200, 300), listOf(100, 200, 300)))
+        assertNull(averageChange(listOf(200, 300, 400), emptyList()))
+    }
 }

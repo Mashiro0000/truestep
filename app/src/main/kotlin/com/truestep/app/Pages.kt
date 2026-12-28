@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.truestep.core.Config
 import com.truestep.core.Gap
 import com.truestep.core.Walk
+import com.truestep.core.averageChange
 import com.truestep.core.partOf
 import com.truestep.core.stepsByPart
 import java.text.NumberFormat
@@ -51,6 +52,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
 import java.time.temporal.WeekFields
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Enough for this month and the whole month before it. */
@@ -270,6 +272,15 @@ private fun ActivityPage(activity: Activity, startView: Int, walksOn: @Composabl
             if (full.size > 1) {
                 val best = full.maxBy { activity.total(it) ?: 0 }
                 Fact(number(full.sumOf { activity.total(it) ?: 0 } / full.size), "steps on an average day")
+                val before = if (view == 1) first.minusWeeks(1) else first.minusMonths(1)
+                fun totalsOf(days: List<LocalDate>) = days.mapNotNull(activity::total)
+                val known = activity.fullDays.filter { it >= before && it < first }
+                averageChange(totalsOf(full), totalsOf(known))?.let { change ->
+                    val part = if (before.plusDays(known.size.toLong()) < first) " (${known.size} days known)" else ""
+                    val than = (if (view == 1) "the week before" else "in ${say(before, "MMMM")}") + part
+                    if (change == 0L) Fact("The same", "on an average day as $than")
+                    else Fact("${number(abs(change))} ${if (change > 0) "more" else "fewer"}", "on an average day than $than")
+                }
                 Fact(say(best, "EEE d MMM"), "was your best day, with ${number(activity.total(best) ?: 0)} steps")
             }
             if (full.isNotEmpty()) {

@@ -38,7 +38,7 @@ object Config {
     /** Starting value: a sleeping phone may hold step times this long before handing them over. */
     const val STEP_TIME_DELAY_MINUTES = 5L
 
-    /** Our choice: with fewer earlier days, one odd day would decide what "usual" means. */
+    /** Our choice: with fewer earlier days, one odd day would decide what "usual" or "average" means. */
     const val MIN_USUAL_DAYS = 3
 
     /** Our choice: one week, so each weekday counts once. */
