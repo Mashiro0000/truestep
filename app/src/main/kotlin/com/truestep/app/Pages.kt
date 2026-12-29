@@ -182,6 +182,16 @@ private fun ChartNotes(activity: Activity, dates: List<LocalDate>, how: String =
     )
 }
 
+/** Shown instead of an empty chart, which would look like zero steps. [last] is the last day of the period. */
+private fun whyNotKnown(activity: Activity, last: LocalDate): String {
+    val since = activity.knownSinceMs ?: return "Nothing is saved yet. Your steps will show here once counting is on and you start walking."
+    return when {
+        startOf(last.plusDays(1)) <= since -> "Steps are known from ${say(Instant.ofEpochMilli(since).atZone(ZoneId.systemDefault()).toLocalDate(), "d MMMM yyyy")} on. This is earlier, so there is nothing to show."
+        last <= activity.today.minusDays(DAYS_SHOWN.toLong()) -> "This is too long ago to show here. Any steps saved then are still kept."
+        else -> "TrueStep's checks are missing for this time, so nobody knows how many steps there were. That is not the same as zero."
+    }
+}
+
 @Composable
 private fun Walks(activity: Activity, walks: List<Walk>) {
     val context = LocalContext.current
@@ -255,8 +265,10 @@ private fun ActivityPage(activity: Activity, startView: Int, walksOn: @Composabl
             }
             IconButton({ back-- }, enabled = back > 0) { Icon(painterResource(R.drawable.ic_earlier), "Later", Modifier.rotate(180f)) }
         }
+        val unknown = totals.all { it == null }
+        if (unknown) RoadPanel { Text(whyNotKnown(activity, dates.last()), color = RoadLine, style = MaterialTheme.typography.bodyLarge) }
         // A new period starts with its own bubble.
-        key(view, back) {
+        else key(view, back) {
             RoadPanel {
                 when (view) {
                     0 -> DayChart(activity, first)
@@ -277,7 +289,9 @@ private fun ActivityPage(activity: Activity, startView: Int, walksOn: @Composabl
                 }
             }
         }
-        if (view == 2) ChartNotes(activity, dates, "A bigger circle means more steps. Tap a day to open it.") else ChartNotes(activity, dates)
+        if (!unknown) {
+            if (view == 2) ChartNotes(activity, dates, "A bigger circle means more steps. Tap a day to open it.") else ChartNotes(activity, dates)
+        }
         if (view > 0) {
             val full = activity.fullDays.filter { it in dates }
             if (full.size > 1) {

@@ -101,6 +101,7 @@ fun StepChart(
     val top = chartTop(maxOf(most, goal ?: 0))
     var picked by remember { mutableStateOf<Int?>(null) }
     val shown = picked ?: if (most > 0) values.indexOf(most) else null
+    val none = if (until < values.size) "No steps yet" else "No steps"
     val bubble = shown?.let { "${values[it]?.let { steps -> if (steps == 1L) "1 step" else "${number.format(steps)} steps" } ?: "Not known"} ${whenText(it)}" }
 
     val pen = rememberTextMeasurer()
@@ -109,7 +110,7 @@ fun StepChart(
     val goalText = goal?.let { pen.measure(number.format(it), small.copy(color = RoadPaint)) }
     val latest by rememberUpdatedState(values.take(until))
     val scaleWidth = (scale + listOfNotNull(goalText)).maxOf { it.size.width }
-    val bubbleText = pen.measure(bubble ?: "No steps yet", MaterialTheme.typography.titleSmall.copy(color = Asphalt))
+    val bubbleText = pen.measure(bubble ?: none, MaterialTheme.typography.titleSmall.copy(color = Asphalt))
     val tickTexts = ticks.mapIndexed { i, (at, text) ->
         at to pen.measure(text, if (i == boldTick) small.copy(color = RoadLine, fontWeight = FontWeight.Black) else small)
     }
@@ -118,7 +119,7 @@ fun StepChart(
         Modifier.fillMaxWidth().height(270.dp)
             .semantics {
                 contentDescription = "Step chart"
-                stateDescription = bubble ?: "No steps yet"
+                stateDescription = bubble ?: none
                 // Lets a screen reader move from bar to bar with its volume or swipe controls.
                 progressBarRangeInfo = ProgressBarRangeInfo((shown ?: 0).toFloat(), 0f..(until - 1).coerceAtLeast(1).toFloat(), (until - 2).coerceAtLeast(0))
                 setProgress { picked = it.roundToInt().coerceIn(0, until - 1); true }
