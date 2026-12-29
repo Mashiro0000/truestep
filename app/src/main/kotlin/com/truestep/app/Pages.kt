@@ -1,6 +1,7 @@
 package com.truestep.app
 
 import android.text.format.DateUtils
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -100,6 +102,7 @@ fun minutes(value: Double) = value.roundToInt().let { if (it >= 60) "${it / 60} 
 @Composable
 fun Pages(activity: Activity, onStart: () -> Unit, notice: @Composable () -> Unit, startPage: Int = 0, startView: Int = 0, walksOn: @Composable (LocalDate) -> List<Walk>, proof: @Composable () -> Unit) {
     var page by rememberSaveable { mutableIntStateOf(startPage) }
+    BackHandler(page != 0) { page = 0 }
     Scaffold(
         bottomBar = {
             NavigationBar {
@@ -205,13 +208,20 @@ private fun Walks(activity: Activity, walks: List<Walk>) {
 private fun ActivityPage(activity: Activity, startView: Int, walksOn: @Composable (LocalDate) -> List<Walk>) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
     var view by rememberSaveable { mutableIntStateOf(startView) }
     var back by rememberSaveable { mutableIntStateOf(0) }
+    // How far back the calendar was when a day was opened from it, so the phone's Back button returns there.
+    var calendarBack by rememberSaveable { mutableStateOf<Int?>(null) }
+    BackHandler(calendarBack != null) {
+        view = 2
+        back = calendarBack ?: 0
+        calendarBack = null
+    }
     val today = activity.today
     PageHeading("My activity")
     PrimaryTabRow(
         view, containerColor = Asphalt, contentColor = RoadLine,
         indicator = { TabRowDefaults.PrimaryIndicator(Modifier.tabIndicatorOffset(view), color = RoadPaint) },
     ) {
-        listOf("Day", "Week", "Month").forEachIndexed { i, name -> Tab(view == i, { view = i; back = 0 }, text = { Text(name) }) }
+        listOf("Day", "Week", "Month").forEachIndexed { i, name -> Tab(view == i, { view = i; back = 0; calendarBack = null }, text = { Text(name) }) }
     }
     val firstDayOfWeek = WeekFields.of(LocalConfiguration.current.locales[0]).firstDayOfWeek
     val first = when (view) {
@@ -260,6 +270,7 @@ private fun ActivityPage(activity: Activity, startView: Int, walksOn: @Composabl
                         boldTick = dates.indexOf(today),
                     )
                     else -> MonthCalendar(dates, today, firstDayOfWeek, activity::total, ::colorOf) {
+                        calendarBack = back
                         view = 0
                         back = (today.toEpochDay() - it.toEpochDay()).toInt()
                     }
